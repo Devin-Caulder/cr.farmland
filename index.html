@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Costa Rica land: 360° site model</title>
+<meta name="claude:search" content="An interactive 360 by 180 degree panorama viewer of a rural property in Guanacaste, Costa Rica, rendered from a 3D terrain model built from satellite elevation data and aerial imagery. Drag to look around from ground level, from a drone height or from the air, with volcano names and compass bearings on the skyline. Below are aerial renders, topographic plans, a regional map and a skyline and sun-path chart.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f6f2,#101511);--ink:light-dark(#18201b,#e9ece6);--line:light-dark(#d9ddd5,#2a332d);--soil:#b2451c;--leaf:#2f5d3a;--card:light-dark(#ffffff,#161d18)}
+:root{--mute:light-dark(#56625a,#9faba2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.08;margin:0}
+h1{font-size:clamp(28px,4.2vw,46px);font-weight:800}
+h2{font-size:clamp(22px,3vw,32px);font-weight:700;margin-bottom:14px}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+header{background:#0d1410;color:#eef1ea;padding:18px 0 14px}
+header p{margin:6px 0 0;color:#b9c4bb;max-width:70ch}
+#stage{position:relative;height:min(68vh,760px);min-height:380px;background:#0d1410;touch-action:none;user-select:none;cursor:grab;overflow:hidden}
+#stage:active{cursor:grabbing}
+#stage canvas{display:block;width:100%;height:100%}
+#labels,#bnd{position:absolute;inset:0;pointer-events:none}
+#bnd{width:100%;height:100%}
+#bnd path{fill:none;stroke-linejoin:round;stroke-linecap:round}
+.lab{position:absolute;transform:translate(-50%,-100%);color:#fff;font:600 13px/1.2 Figtree,sans-serif;text-shadow:0 1px 3px #000,0 0 8px #000;white-space:nowrap;text-align:center}
+.lab::after{content:"";display:block;width:1px;height:22px;background:#fff;margin:3px auto 0;box-shadow:0 0 3px #000}
+.lab.cmp{transform:translate(-50%,0);font:800 15px Archivo,sans-serif}
+.lab.cmp::after{display:none}
+.lab small{display:block;font-weight:400;font-size:11px;opacity:.9}
+#hud{position:absolute;left:12px;bottom:12px;background:#0d1410d0;color:#fff;border-radius:8px;padding:8px 12px;font:600 14px Figtree,sans-serif}
+#hud b{font:800 20px Archivo,sans-serif;color:#ffd7b8}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:#dfe6dd;font:600 15px Figtree,sans-serif;background:#0d1410}
+.bar{background:#0d1410;padding:10px 0 14px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tabs button{font:600 15px Figtree,sans-serif;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid #3c4a40;background:#18221c;color:#e8ece6;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--soil);border-color:var(--soil);color:#fff}
+.tabs button:focus-visible,.nav button:focus-visible{outline:3px solid #ffd7b8;outline-offset:2px}
+.hint{color:#9faba2;font-size:14px;margin-top:8px}
+section{padding:40px 0;border-bottom:1px solid var(--line)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:18px}
+.fact .v{font:800 34px/1.05 Archivo,sans-serif;color:var(--soil)}
+.fact .k{color:var(--mute);font-size:15px}
+.gal{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+.gal figure{flex:0 0 min(92%,920px);scroll-snap-align:start;margin:0}
+.gal img,.sheets img{width:100%;height:auto;display:block;border-radius:6px;background:#222}
+figcaption{font-size:15px;color:var(--mute);margin-top:6px}
+.nav{display:flex;gap:8px;margin:10px 0}
+.nav button{min-height:44px;min-width:44px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 18px Archivo,sans-serif;cursor:pointer}
+.sheets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:22px}
+.peaks{display:grid;gap:8px;margin-top:8px}
+.peak{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) auto;gap:10px;align-items:center}
+.peak .t{height:12px;background:var(--leaf);border-radius:3px}
+.note{font-size:15px;color:var(--mute);max-width:80ch}
+footer{padding:30px 0 60px;font-size:14px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+.match{grid-template-columns:1fr!important}.lede{max-width:72ch;margin:0 0 18px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Standing on the land, 11°02'50.9"N 85°25'32.2"W</h1>
+<p>A 3D model of the property and the landscape around it, out to the Orosí, Cacao and Rincón de la Vieja volcanoes. Around the point, the fields, crops and trees are built from your video of 15 December 2026. Drag to look around the full sphere; scroll or pinch to zoom.</p>
+</div></header>
+
+<div id="stage" aria-label="360 degree panorama, drag to look around" tabindex="0">
+  <div id="load">Loading panorama…</div>
+  <svg id="bnd" aria-hidden="true"><path id="bnd0" stroke="#000" stroke-opacity=".55" stroke-width="5"/><path id="bnd1" stroke="#ff3df5" stroke-width="2.5"/></svg>
+  <div id="labels"></div>
+  <div id="hud">Facing <b id="brg">N 0°</b> <span id="pitch"></span></div>
+</div>
+<div class="bar"><div class="wrap">
+  <div class="tabs" id="tabs" role="group" aria-label="Viewpoint"></div>
+  <div class="tabs" style="margin-top:8px"><button id="bt" aria-pressed="true">Property line</button></div>
+  <div class="hint">Arrow keys also turn the view. Labels mark the volcano summits and the compass points. The red ring on the ground marks the exact coordinates; its red arrow points north. The pink line is the property boundary from the plano catastrado (finca 5-028888, 24.16 ha), placed to about 10 m; it is drawn over trees and terrain, so from eye level you also see the parts that are hidden behind them.</div>
+</div></div>
+
+<section><div class="wrap">
+<h2>Your video beside the model</h2>
+<p class="lede">Each pair shows a frame of the video on the left and the model on the right, from the same spot, direction and lens. The video covers south through west to north; nothing east of the camera was filmed, so that side still follows the older satellite image.</p>
+<div class="sheets match" id="match"></div>
+</div></section>
+
+<section><div class="wrap">
+<h2>The ground falls gently to the north-northeast, with the volcanoes to the south-southwest</h2>
+<div class="facts" id="facts"></div>
+<h3 style="margin-top:26px;font-size:19px">Summits on the skyline from the point (height above the horizon, in degrees)</h3>
+<div class="peaks" id="peaks"></div>
+</div></section>
+
+<section><div class="wrap">
+<h2>Aerial views</h2>
+<p class="lede">The pink line on the aerial views is the property boundary from the plano catastrado, placed to about 10 m.</p>
+<div class="nav"><button id="gp" aria-label="Previous view">‹</button><button id="gn" aria-label="Next view">›</button></div>
+<div class="gal" id="gal"></div>
+</div></section>
+
+<section><div class="wrap">
+<h2>Planning sheets</h2>
+<div class="sheets" id="sheets"></div>
+</div></section>
+
+<footer><div class="wrap">
+<p>How it was made: elevation from the Copernicus DEM GLO-30 (ESA; 30 m grid, a surface model that includes tree canopy, with the bare ground under trees estimated), aerial imagery © Esri World Imagery (Maxar and partners; capture dates vary), trees placed where the imagery shows canopy with heights from the elevation model, rendered in Blender (Cycles). Within about 100 m of the point the ground cover and the individual trees come from the video of 15 December 2026: the pan was turned into a measured panorama, its bearings fixed by the sun, the hills toward La Cruz and the Ometepe volcanoes, and each crop block, banana clump and tree placed by bearing and distance and checked against the satellite image. The morning views use a dry-season sun at 9:40 am; the "4:41 pm" view uses the sun at the time of the videos.</p>
+<p>Accuracy: good for landform, orientation, views and sun; not a survey. Plants read from the video are placed to about 5 m; their shapes are modelled to match height, spread and character, not branch for branch. Crops change with the season. The east side of the point was not filmed. Contours come from a 30 m grid and the ground under trees is estimated. The property line comes from the registered plano catastrado (finca 5-028888, surveyed 2008): its bearings and distances give the shape exactly, but the plan has no coordinates and its north is turned about 60° from true north, so the outline was placed by matching its road frontage and the roads and tree lines on the satellite image, to about 10 m. Before siting foundations, driveways or drainage, get a topographic survey of the parcel with its corners staked.</p>
+</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const GROUND = 370.9, R = 6371000 * 4 / 3;
+const PANOS = [
+  {id: "eye", name: "Standing on the point", file: "img/pano360_eye.jpg", h: 1.6},
+  {id: "eye-pm", name: "Standing, 4:41 pm (as in the videos)", file: "img/pano360_eye_video_time.jpg", h: 1.6},
+  {id: "drone", name: "Drone, 30 m up", file: "img/pano360_drone_30m.jpg", h: 30},
+  {id: "air", name: "Air, 150 m up", file: "img/pano360_air_150m.jpg", h: 150}
+];
+// property boundary (plano catastrado, fitted to the imagery): x east, y north (m from the point), ground m a.s.l.
+const BOUNDARY = [[-183.0,440.0,346.4],[-179.2,440.3,346.6],[-175.5,440.6,346.7],[-171.7,440.9,346.9],[-168.0,441.2,346.9],[-164.2,441.4,347.0],[-160.4,441.7,347.0],[-156.7,442.0,347.0],[-152.9,442.3,347.0],[-149.2,442.6,346.9],[-145.4,442.9,346.9],[-141.7,443.2,346.8],[-137.9,443.5,346.8],[-134.1,443.7,346.7],[-130.4,444.0,346.7],[-126.6,444.3,346.6],[-122.9,444.6,346.6],[-119.1,444.9,346.6],[-117.1,442.4,346.7],[-114.4,442.6,346.7],[-111.8,442.8,346.7],[-110.5,445.5,346.6],[-106.6,446.1,346.6],[-102.7,446.8,346.6],[-98.8,447.4,346.6],[-94.9,448.1,346.6],[-91.0,448.7,346.6],[-87.1,449.3,346.8],[-83.1,450.0,347.0],[-79.2,450.6,347.2],[-75.3,451.2,347.3],[-71.4,451.9,347.5],[-67.5,452.5,347.6],[-63.6,453.2,347.7],[-59.7,453.8,347.8],[-56.0,454.9,347.8],[-52.4,456.0,347.8],[-48.7,457.1,347.8],[-45.0,458.1,347.7],[-41.3,459.2,347.7],[-37.7,460.3,347.6],[-34.0,461.4,347.5],[-30.3,462.5,347.4],[-26.6,463.6,347.3],[-23.0,464.6,347.3],[-19.3,465.7,347.2],[-15.6,466.8,347.2],[-13.4,463.5,347.3],[-11.2,460.3,347.3],[-9.0,457.0,347.4],[-6.8,453.7,347.4],[-4.6,450.5,347.4],[-2.4,447.2,347.4],[-0.2,443.9,347.4],[2.0,440.7,347.4],[4.2,437.4,347.5],[6.3,434.1,347.5],[8.5,430.9,347.6],[10.7,427.6,347.7],[12.9,424.3,348.0],[15.1,421.1,348.2],[17.3,417.8,348.5],[19.5,414.5,348.8],[21.7,411.3,349.2],[23.9,408.0,349.5],[26.1,404.7,349.9],[28.3,401.5,350.1],[30.5,398.2,350.4],[32.7,394.9,350.9],[34.9,391.6,351.0],[37.1,388.4,351.1],[39.3,385.1,351.2],[41.5,381.8,351.3],[43.7,378.6,351.4],[45.9,375.3,351.6],[48.1,372.0,351.7],[50.2,368.8,351.9],[52.4,365.5,352.1],[54.6,362.2,352.3],[56.8,359.0,352.5],[59.0,355.7,352.7],[61.2,352.4,352.9],[63.4,349.2,353.2],[65.6,345.9,353.4],[67.8,342.6,353.7],[70.0,339.4,353.9],[72.2,336.1,354.1],[74.4,332.9,354.3],[76.6,329.7,354.5],[78.8,326.4,354.7],[81.0,323.2,354.8],[83.2,320.0,355.0],[85.4,316.8,355.1],[87.6,313.6,355.1],[89.8,310.4,355.2],[92.1,307.1,355.2],[94.3,303.9,355.3],[96.5,300.7,355.3],[98.7,297.5,355.3],[100.9,294.3,355.4],[103.1,291.1,355.4],[105.3,287.8,355.4],[107.5,284.6,355.5],[109.7,281.4,355.6],[111.9,278.2,355.6],[114.1,275.0,355.7],[116.3,271.7,355.9],[118.5,268.5,356.0],[120.7,265.3,356.1],[122.9,262.1,356.3],[125.1,258.9,356.5],[127.3,255.7,356.6],[129.6,252.4,356.8],[131.8,249.2,356.9],[134.0,246.0,357.1],[136.2,242.8,357.2],[138.4,239.6,357.3],[140.6,236.4,357.4],[142.8,233.1,357.5],[145.0,229.9,357.6],[147.2,226.7,357.7],[149.4,223.5,357.9],[151.7,220.2,358.0],[153.9,217.0,358.3],[156.1,213.7,358.5],[158.4,210.5,358.7],[160.6,207.3,358.9],[162.8,204.0,359.0],[165.1,200.8,359.1],[167.3,197.6,359.2],[169.5,194.3,359.3],[171.8,191.1,359.4],[174.0,187.8,359.4],[176.3,184.6,359.5],[178.5,181.4,359.5],[180.7,178.1,359.5],[183.0,174.9,359.5],[185.2,171.6,359.4],[187.4,168.4,359.4],[189.7,165.2,359.3],[191.9,161.9,359.2],[194.1,158.7,359.0],[196.4,155.4,358.8],[198.6,152.2,358.7],[200.8,149.0,358.6],[203.1,145.7,358.6],[205.3,142.5,358.6],[207.5,139.3,358.6],[209.8,136.0,358.6],[212.0,132.8,358.7],[214.2,129.5,358.8],[216.5,126.3,358.8],[218.7,123.1,358.9],[220.9,119.8,359.0],[223.2,116.6,359.1],[225.4,113.3,359.2],[227.6,110.1,359.4],[229.9,106.9,359.5],[232.1,103.6,359.6],[234.4,100.4,359.7],[236.6,97.1,359.9],[238.8,93.9,360.0],[241.1,90.7,360.2],[243.3,87.4,360.3],[245.5,84.2,360.5],[247.8,81.0,360.7],[250.0,77.7,360.9],[252.2,74.5,361.1],[254.5,71.2,361.3],[256.7,68.0,361.5],[259.0,64.7,361.7],[261.2,61.5,362.0],[263.5,58.2,362.2],[265.8,54.9,362.3],[268.0,51.6,362.5],[270.3,48.4,362.7],[272.6,45.1,362.9],[274.8,41.8,363.1],[277.1,38.6,363.3],[279.4,35.3,363.5],[281.7,32.0,363.7],[283.9,28.7,363.9],[286.2,25.5,364.1],[288.5,22.2,364.4],[290.7,18.9,364.6],[293.0,15.7,364.8],[295.3,12.4,365.0],[297.5,9.1,365.1],[299.8,5.9,365.3],[302.1,2.6,365.4],[304.3,-0.7,365.5],[306.6,-4.0,365.6],[308.9,-7.2,365.7],[311.1,-10.5,365.8],[313.4,-13.8,365.9],[315.7,-17.0,365.9],[317.9,-20.3,366.0],[320.2,-23.6,366.0],[322.5,-26.9,366.1],[324.8,-30.1,366.1],[327.0,-33.4,366.1],[329.3,-36.7,366.1],[331.6,-39.9,366.0],[333.8,-43.2,365.8],[336.1,-46.5,365.6],[338.4,-49.8,365.4],[340.6,-53.0,365.3],[342.9,-56.3,365.3],[339.1,-57.3,365.4],[335.2,-58.3,365.5],[331.4,-59.2,365.7],[327.6,-60.2,365.9],[323.7,-61.2,366.2],[319.9,-62.2,366.4],[316.1,-63.2,366.5],[312.2,-64.1,366.6],[308.4,-65.1,366.6],[304.6,-66.1,366.7],[300.8,-67.1,366.8],[296.9,-68.1,366.9],[293.1,-69.0,367.0],[289.3,-70.0,367.2],[285.4,-71.0,367.3],[281.6,-72.0,367.3],[277.8,-73.0,367.4],[273.9,-73.9,367.4],[270.1,-74.9,367.3],[266.3,-75.9,367.3],[262.4,-76.9,367.2],[258.6,-77.9,367.0],[254.8,-78.9,366.8],[250.9,-79.8,366.6],[247.1,-80.8,366.4],[243.3,-81.8,366.3],[239.4,-82.8,366.2],[235.6,-83.8,366.1],[231.8,-84.7,366.0],[227.9,-85.7,366.0],[224.1,-86.7,366.0],[220.3,-87.7,366.0],[216.5,-88.7,366.1],[212.6,-89.6,366.1],[208.8,-90.6,366.2],[205.0,-91.6,366.2],[201.1,-92.6,366.3],[197.3,-93.6,366.4],[193.5,-94.5,366.5],[189.6,-95.5,366.5],[185.8,-96.5,366.6],[182.0,-96.9,366.8],[178.1,-97.4,366.9],[174.3,-97.8,367.0],[170.4,-98.3,367.2],[166.6,-98.7,367.4],[162.7,-99.1,367.6],[158.9,-99.6,367.8],[155.0,-100.0,368.0],[151.2,-100.5,368.2],[147.3,-100.9,368.4],[143.5,-101.3,368.6],[139.6,-101.8,368.7],[135.8,-102.2,368.9],[131.9,-102.7,369.0],[128.1,-103.1,369.2],[124.3,-103.5,369.4],[120.4,-104.0,369.6],[116.6,-104.4,369.8],[112.7,-104.9,370.1],[108.9,-105.3,370.4],[105.0,-105.7,370.6],[101.2,-106.2,370.9],[97.3,-106.6,371.2],[93.5,-107.1,371.5],[89.6,-107.5,371.7],[85.8,-107.9,372.0],[81.9,-108.4,372.2],[78.1,-108.8,372.4],[74.2,-109.3,372.7],[70.4,-109.7,372.9],[66.6,-110.2,373.2],[62.7,-110.7,373.5],[58.9,-111.1,373.7],[55.1,-111.6,374.0],[51.3,-112.1,374.2],[47.4,-112.6,374.4],[43.6,-113.1,374.6],[39.8,-113.6,374.8],[36.0,-114.0,375.0],[32.1,-114.5,375.1],[28.3,-115.0,375.3],[24.5,-115.5,375.4],[20.6,-116.0,375.5],[16.8,-116.4,375.6],[13.0,-116.9,375.6],[9.2,-117.4,375.7],[5.3,-117.9,375.7],[1.5,-118.4,375.8],[-2.3,-118.9,375.8],[-6.1,-119.3,375.8],[-10.0,-119.8,375.8],[-13.8,-120.3,375.8],[-16.2,-123.5,375.7],[-18.6,-126.7,375.7],[-21.0,-129.9,375.7],[-23.4,-133.1,375.7],[-25.8,-136.3,375.8],[-28.2,-139.5,375.9],[-30.6,-142.7,376.0],[-33.0,-145.9,376.1],[-35.4,-149.1,376.2],[-37.8,-152.3,376.3],[-40.2,-155.5,376.3],[-42.6,-158.7,376.4],[-45.0,-161.9,376.5],[-47.4,-165.1,376.5],[-49.8,-168.3,376.6],[-52.2,-171.5,376.7],[-54.6,-174.7,376.7],[-57.0,-177.9,376.8],[-59.4,-181.1,376.9],[-61.8,-184.3,376.9],[-64.2,-187.5,377.0],[-66.6,-190.7,377.0],[-69.0,-193.9,377.0],[-71.4,-197.1,377.0],[-73.8,-200.3,376.9],[-76.2,-203.5,376.8],[-78.6,-206.7,376.7],[-81.0,-209.9,376.6],[-83.4,-213.1,376.4],[-85.8,-216.3,376.3],[-88.2,-219.5,376.3],[-90.6,-222.7,376.2],[-93.0,-225.9,376.0],[-95.4,-229.1,375.9],[-97.8,-232.3,375.7],[-100.2,-235.5,375.6],[-102.6,-238.7,375.4],[-105.0,-241.9,375.4],[-107.4,-245.1,375.4],[-109.8,-248.3,375.5],[-112.2,-251.5,375.5],[-116.1,-251.5,375.5],[-120.1,-251.5,375.4],[-124.0,-251.4,375.3],[-128.0,-251.4,375.2],[-131.9,-251.4,375.1],[-135.8,-251.4,375.0],[-139.8,-251.3,375.0],[-143.7,-251.3,374.9],[-147.7,-251.3,374.8],[-151.6,-251.3,374.8],[-155.5,-251.2,374.7],[-159.5,-251.2,374.6],[-163.4,-251.2,374.6],[-167.4,-251.2,374.5],[-171.3,-251.1,374.5],[-175.2,-251.1,374.4],[-179.2,-251.1,374.4],[-183.1,-251.1,374.3],[-187.0,-251.0,374.3],[-191.0,-251.0,374.2],[-194.9,-251.0,374.2],[-198.9,-251.0,374.2],[-202.8,-250.9,374.2],[-206.7,-250.9,374.3],[-210.7,-250.9,374.4],[-214.6,-250.9,374.7],[-218.6,-250.8,375.3],[-222.5,-250.8,376.1],[-226.4,-250.8,377.0],[-230.4,-250.8,378.1],[-234.3,-250.7,379.1],[-238.3,-250.7,380.0],[-242.2,-250.7,380.7],[-241.9,-246.7,379.2],[-241.5,-242.7,377.0],[-241.2,-238.8,374.7],[-240.9,-234.8,373.0],[-240.5,-230.8,372.0],[-240.2,-226.8,371.4],[-239.9,-222.8,371.1],[-239.5,-218.9,370.9],[-239.2,-214.9,370.6],[-238.9,-210.9,370.5],[-238.5,-206.9,370.3],[-238.2,-202.9,370.2],[-237.9,-198.9,370.1],[-237.6,-195.0,369.9],[-237.2,-191.0,369.8],[-236.9,-187.0,369.6],[-236.6,-183.0,369.3],[-236.2,-179.0,368.7],[-235.9,-175.1,368.0],[-235.6,-171.1,367.5],[-235.2,-167.1,367.2],[-234.9,-163.1,367.1],[-234.6,-159.1,367.1],[-234.2,-155.2,367.0],[-233.9,-151.2,366.9],[-233.6,-147.2,366.7],[-233.2,-143.2,366.5],[-232.9,-139.2,366.4],[-232.6,-135.3,366.3],[-232.2,-131.3,366.2],[-231.9,-127.3,366.2],[-231.6,-123.3,366.2],[-231.2,-119.3,366.1],[-230.9,-115.4,366.2],[-230.6,-111.4,366.2],[-230.3,-107.4,366.3],[-229.9,-103.4,366.4],[-229.6,-99.4,366.6],[-229.3,-95.4,366.7],[-228.9,-91.5,366.8],[-228.6,-87.5,366.8],[-228.3,-83.5,366.9],[-227.9,-79.5,366.9],[-227.6,-75.5,366.8],[-227.3,-71.6,366.8],[-226.9,-67.6,366.7],[-226.6,-63.6,366.6],[-226.2,-59.6,366.5],[-225.8,-55.7,366.4],[-225.4,-51.7,366.3],[-225.0,-47.8,366.3],[-224.6,-43.8,366.2],[-224.2,-39.8,366.1],[-223.8,-35.9,366.0],[-223.4,-31.9,365.9],[-223.0,-27.9,365.8],[-222.5,-24.0,365.6],[-222.1,-20.0,365.5],[-221.7,-16.1,365.3],[-221.3,-12.1,365.1],[-220.9,-8.1,364.9],[-220.5,-4.2,364.7],[-220.1,-0.2,364.5],[-219.7,3.8,364.3],[-219.3,7.7,364.2],[-218.9,11.7,364.0],[-218.5,15.6,363.9],[-218.1,19.6,363.8],[-217.7,23.6,363.7],[-217.3,27.5,363.6],[-216.9,31.5,363.4],[-216.5,35.5,363.3],[-216.1,39.4,363.2],[-215.7,43.4,363.1],[-215.3,47.3,363.0],[-214.9,51.3,362.9],[-214.4,55.3,362.8],[-214.0,59.2,362.7],[-213.6,63.2,362.6],[-213.2,67.1,362.5],[-212.8,71.1,362.3],[-212.4,75.1,362.2],[-212.0,79.0,362.1],[-211.6,83.0,361.9],[-211.2,87.0,361.8],[-210.8,90.9,361.6],[-210.4,94.9,361.4],[-210.0,98.8,361.2],[-209.6,102.8,361.1],[-209.2,106.8,360.9],[-208.8,110.7,360.7],[-208.4,114.7,360.5],[-208.0,118.7,360.3],[-207.6,122.6,360.2],[-207.2,126.6,360.0],[-206.8,130.5,359.8],[-206.3,134.5,359.7],[-205.9,138.5,359.6],[-205.5,142.4,359.4],[-205.1,146.4,359.3],[-204.7,150.3,359.2],[-204.3,154.3,359.1],[-203.9,158.3,359.0],[-203.5,162.2,358.9],[-203.1,166.2,358.8],[-202.7,170.2,358.7],[-202.3,174.1,358.6],[-201.9,178.1,358.5],[-201.5,182.0,358.4],[-201.1,186.0,358.3],[-200.7,190.0,358.2],[-200.3,193.9,358.0],[-199.9,197.9,357.9],[-199.5,201.9,357.8],[-199.1,205.8,357.6],[-198.7,209.8,357.5],[-198.2,213.7,357.5],[-197.8,217.7,357.4],[-197.4,221.7,357.3],[-197.0,225.6,357.2],[-196.6,229.6,357.0],[-196.2,233.6,356.6],[-195.8,237.5,356.2],[-195.4,241.5,355.9],[-195.0,245.4,355.5],[-194.6,249.4,355.1],[-194.4,253.4,354.8],[-194.1,257.3,354.6],[-193.9,261.3,354.4],[-193.6,265.3,354.2],[-193.4,269.3,354.1],[-193.2,273.2,354.0],[-192.9,277.2,353.9],[-192.7,281.2,353.8],[-192.4,285.1,353.7],[-192.2,289.1,353.6],[-191.9,293.1,353.5],[-191.7,297.1,353.4],[-191.5,301.0,353.3],[-191.2,305.0,353.1],[-191.0,309.0,353.0],[-190.7,312.9,352.8],[-190.5,316.9,352.5],[-190.2,320.9,352.3],[-190.0,324.8,352.0],[-189.8,328.8,351.7],[-189.5,332.8,351.4],[-189.3,336.8,351.2],[-189.0,340.7,350.9],[-188.8,344.7,350.6],[-188.6,348.7,350.4],[-188.3,352.6,350.2],[-188.1,356.6,350.0],[-187.8,360.6,349.9],[-187.6,364.6,349.7],[-187.3,368.5,349.6],[-187.1,372.5,349.4],[-186.9,376.5,349.3],[-186.6,380.4,349.2],[-186.4,384.4,349.0],[-186.1,388.4,348.9],[-185.9,392.4,348.8],[-185.7,396.3,348.7],[-185.4,400.3,348.0],[-185.2,404.3,347.9],[-184.9,408.2,347.7],[-184.7,412.2,347.6],[-184.4,416.2,347.4],[-184.2,420.1,347.3],[-184.0,424.1,347.2],[-183.7,428.1,347.0],[-183.5,432.1,346.9],[-183.2,436.0,346.6],[-183.0,440.0,346.4]];
+const PEAKS = [
+  {name: "Volcán Orosí", z: 1519, d: 9100, b: 213.3},
+  {name: "Volcán Cacao", z: 1644, d: 12910, b: 190.3},
+  {name: "Rincón de la Vieja", z: 1897, d: 28830, b: 155.8},
+  {name: "Concepción (Ometepe)", z: 1596, d: 58400, b: 338.1},
+  {name: "Maderas (Ometepe)", z: 1394, d: 45400, b: 347.5},
+  {name: "Santa Cecilia", z: 380, d: 1954, b: 44.5, low: true},
+  {name: "Lake Nicaragua", z: 32, d: 13800, b: 348.6, low: true}
+];
+const VIEWS = [
+  ["aerial_property_from_ne.jpg", "The property from the northeast, 650 m out and 380 m up: the fields from your video in the middle, tree lines around, the forest belt to the south"],
+  ["aerial_property_to_orosi.jpg", "Looking south-southwest over the property to Volcán Orosí and Cacao"],
+  ["aerial_plan_oblique.jpg", "High oblique from the south, looking north over the forest belt onto the fields"],
+  ["region_from_north.jpg", "The region from 9 km north and 3.2 km up: Orosí and Cacao behind the farmland"],
+  ["eye_to_orosi.jpg", "Eye level, facing Orosí (bearing 213°)"],
+  ["eye_to_west_video_time.jpg", "Eye level facing west at 4:41 pm, the light of your videos: the spreading tree and the crop block"],
+  ["eye_to_north.jpg", "Eye level facing north: mown strip, bananas and the bean field, downslope toward Lake Nicaragua"],
+  ["eye_to_east.jpg", "Eye level facing east"]
+];
+const MATCH = [
+  ["match_west.jpg", "West-southwest into the sunset: the tall crop block on the left, the spreading leafless tree 21 m away, ploughed bean rows, the tree row on the west side"],
+  ["match_south.jpg", "South: the tall crop block, about 2.5 m high, starts 12 m from the camera"],
+  ["match_northwest.jpg", "Northwest, zoomed 2.3x: mown strip, vine-covered snag, the tree line with palms, the hills toward La Cruz"],
+  ["match_north.jpg", "North, zoomed 2.3x: banana clumps, the older bean field, the slim pale-trunked tree, and the Ometepe volcanoes across Lake Nicaragua on the skyline"]
+];
+const SHEETS = [
+  ["property_topographic_plan.png", "The property, finca 5-028888 (24.16 ha): boundary from the plano catastrado on the satellite image, 1 m contours"],
+  ["site_topographic_plan.png", "800 m square around the point, 1 m contours"],
+  ["area_topographic_plan.png", "Surroundings, 5 km square, 5 m contours"],
+  ["region_map.png", "Regional setting: volcanoes, Lake Nicaragua, distances"],
+  ["skyline_and_sun.png", "Skyline and sun paths from the point through the year"]
+];
+const FACTS = [
+  ["371 m", "ground elevation at the point (phone GPS read 375–377 m)"],
+  ["8 %", "average slope within 100 m, falling toward bearing 10° (NNE)"],
+  ["15 m", "difference between high and low ground within 100 m"],
+  ["9.1 km", "to the summit of Volcán Orosí, bearing 213°"],
+  ["24.16 ha", "the property (finca 5-028888); the point is about 120 m inside its southern boundary"]
+];
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+$("facts").innerHTML = FACTS.map(([v, k]) => `<div class="fact"><div class="v">${esc(v)}</div><div class="k">${esc(k)}</div></div>`).join("");
+const elev = (p, h) => Math.atan2(p.z - p.d * p.d / (2 * R) - (GROUND + h), p.d) * 180 / Math.PI;
+const big = PEAKS.filter(p => !p.low);
+$("peaks").innerHTML = big.map(p => { const e = elev(p, 1.6);
+  return `<div class="peak"><span>${esc(p.name)}</span><div class="t" style="width:${(e / 8 * 100).toFixed(0)}%"></div><span>${e.toFixed(1)}° · ${(p.d / 1000).toFixed(1)} km · ${p.z} m</span></div>`; }).join("");
+$("gal").innerHTML = VIEWS.map(([f, c]) => `<figure><img loading="lazy" src="img/${f}" alt="${esc(c)}"><figcaption>${esc(c)}</figcaption></figure>`).join("");
+$("match").innerHTML = MATCH.map(([f, c]) => `<figure><img loading="lazy" src="img/${f}" alt="${esc(c)}"><figcaption>${esc(c)}</figcaption></figure>`).join("");
+$("sheets").innerHTML = SHEETS.map(([f, c]) => `<figure><img loading="lazy" src="img/${f}" alt="${esc(c)}"><figcaption>${esc(c)}</figcaption></figure>`).join("");
+const gal = $("gal");
+const step = d => gal.scrollBy({left: d * gal.clientWidth * 0.9, behavior: "smooth"});
+$("gp").onclick = () => step(-1); $("gn").onclick = () => step(1);
+gal.addEventListener("keydown", e => { if (e.key === "ArrowLeft") step(-1); if (e.key === "ArrowRight") step(1); });
+
+// ---- 360 viewer -------------------------------------------------------
+const stage = $("stage"), labels = $("labels");
+const renderer = new THREE.WebGLRenderer({antialias: true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+stage.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+const HD = renderer.capabilities.maxTextureSize >= 8192 && !matchMedia("(max-width: 700px)").matches;
+const cam = new THREE.PerspectiveCamera(75, 1, 0.1, 100);
+const geo = new THREE.SphereGeometry(10, 96, 64); geo.scale(-1, 1, 1);
+const mat = new THREE.MeshBasicMaterial({color: 0xffffff});
+scene.add(new THREE.Mesh(geo, mat));
+// image centre = north, east to the right: bearing b, elevation e -> direction
+const dir = (b, e) => { b *= Math.PI / 180; e *= Math.PI / 180;
+  return new THREE.Vector3(-Math.cos(b) * Math.cos(e), Math.sin(e), -Math.sin(b) * Math.cos(e)); };
+let yaw = 213, pitch = 2, fov = 75, cur = null;
+const loader = new THREE.TextureLoader(), cache = {};
+const tabs = $("tabs");
+tabs.innerHTML = PANOS.map(p => `<button id="t-${p.id}" aria-pressed="false">${esc(p.name)}</button>`).join("");
+function show(p) {
+  cur = p;
+  PANOS.forEach(q => $("t-" + q.id).setAttribute("aria-pressed", q === p));
+  const apply = t => { mat.map = t; mat.needsUpdate = true; $("load").style.display = "none"; buildLabels(); };
+  if (cache[p.id]) return apply(cache[p.id]);
+  $("load").style.display = "grid"; $("load").textContent = "Loading panorama…";
+  loader.load(HD ? p.file.replace("img/", "img/hd/") : p.file, t => { t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; cache[p.id] = t; if (cur === p) apply(t); },
+    ev => { if (ev.total) $("load").textContent = `Loading panorama… ${Math.round(ev.loaded / ev.total * 100)}%`; },
+    () => { $("load").textContent = "This panorama could not be loaded."; });
+  if (location.hash !== "#" + p.id) history.replaceState(null, "", "#" + p.id);
+}
+PANOS.forEach(p => $("t-" + p.id).onclick = () => show(p));
+let marks = [];
+function buildLabels() {
+  const h = cur.h;
+  const pts = PEAKS.map(p => ({html: `${esc(p.name)}<small>${(p.d / 1000).toFixed(1)} km${p.low ? "" : " · " + p.z + " m"}</small>`,
+    v: dir(p.b, p.low ? Math.max(elev(p, h), -6) : elev(p, h)), cls: "lab"}));
+  [["N", 0], ["NE", 45], ["E", 90], ["SE", 135], ["S", 180], ["SW", 225], ["W", 270], ["NW", 315]].forEach(([n, b]) =>
+    pts.push({html: n, v: dir(b, -Math.atan2(h, 900) * 180 / Math.PI - 1.5), cls: "lab cmp"}));
+  labels.innerHTML = pts.map((p, i) => `<div class="${p.cls}" id="l${i}">${p.html}</div>`).join("");
+  marks = pts.map((p, i) => ({v: p.v, el: $("l" + i)}));
+  const g = GROUND + h;
+  bdir = BOUNDARY.map(([x, y, z]) => { const d = Math.hypot(x, y);
+    return dir(Math.atan2(x, y) * 180 / Math.PI, Math.atan2(z - d * d / (2 * R) - g, d) * 180 / Math.PI); });
+}
+let bdir = [], showB = true;
+$("bt").onclick = () => { showB = !showB; $("bt").setAttribute("aria-pressed", showB); };
+function boundaryPath(w, h) {
+  if (!showB) return "";
+  let d = "", up = false;
+  for (const v of bdir) {
+    const p = v.clone().multiplyScalar(9).project(cam);
+    if (p.z >= 1 || Math.abs(p.x) > 40 || Math.abs(p.y) > 40) { up = false; continue; }
+    d += (up ? "L" : "M") + ((p.x + 1) / 2 * w).toFixed(1) + " " + ((1 - p.y) / 2 * h).toFixed(1);
+    up = true;
+  }
+  return d;
+}
+function size() { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+const ro = new ResizeObserver(size); ro.observe(stage);
+const names = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
+function frame() {
+  pitch = Math.max(-89, Math.min(89, pitch)); fov = Math.max(20, Math.min(100, fov));
+  cam.fov = fov; cam.updateProjectionMatrix();
+  cam.lookAt(dir(yaw, pitch));
+  renderer.render(scene, cam);
+  const w = stage.clientWidth, h = stage.clientHeight;
+  for (const m of marks) {
+    const p = m.v.clone().multiplyScalar(9).project(cam);
+    const vis = p.z < 1 && Math.abs(p.x) < 1.2 && Math.abs(p.y) < 1.2;
+    m.el.style.display = vis ? "block" : "none";
+    if (vis) { m.el.style.left = ((p.x + 1) / 2 * w) + "px"; m.el.style.top = ((1 - p.y) / 2 * h) + "px"; }
+  }
+  const bp = boundaryPath(w, h);
+  $("bnd0").setAttribute("d", bp); $("bnd1").setAttribute("d", bp);
+  const b = ((yaw % 360) + 360) % 360;
+  $("brg").textContent = `${names[Math.round(b / 45) % 8]} ${Math.round(b)}°`;
+  $("pitch").textContent = Math.abs(pitch) > 3 ? `· ${pitch > 0 ? "up" : "down"} ${Math.round(Math.abs(pitch))}°` : "";
+  requestAnimationFrame(frame);
+}
+let drag = null; const ptrs = new Map(); let pinch0 = 0, fov0 = 75;
+stage.addEventListener("pointerdown", e => { stage.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, e);
+  drag = {x: e.clientX, y: e.clientY, yaw, pitch};
+  if (ptrs.size === 2) { const [a, c] = [...ptrs.values()]; pinch0 = Math.hypot(a.clientX - c.clientX, a.clientY - c.clientY); fov0 = fov; } });
+stage.addEventListener("pointermove", e => { if (!ptrs.has(e.pointerId)) return; ptrs.set(e.pointerId, e);
+  if (ptrs.size === 2) { const [a, c] = [...ptrs.values()]; const d = Math.hypot(a.clientX - c.clientX, a.clientY - c.clientY); if (pinch0) fov = fov0 * pinch0 / d; return; }
+  if (!drag) return; const k = fov / stage.clientHeight;
+  yaw = drag.yaw - (e.clientX - drag.x) * k; pitch = drag.pitch + (e.clientY - drag.y) * k; });
+const up = e => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch0 = 0; if (!ptrs.size) drag = null; };
+stage.addEventListener("pointerup", up); stage.addEventListener("pointercancel", up);
+stage.addEventListener("wheel", e => { e.preventDefault(); fov += e.deltaY * 0.05; }, {passive: false});
+stage.addEventListener("keydown", e => { const s = {ArrowLeft: [-5, 0], ArrowRight: [5, 0], ArrowUp: [0, 4], ArrowDown: [0, -4]}[e.key];
+  if (s) { e.preventDefault(); yaw += s[0]; pitch += s[1]; } if (e.key === "+") fov -= 5; if (e.key === "-") fov += 5; });
+const start = PANOS.find(p => "#" + p.id === location.hash) || PANOS[0];
+addEventListener("hashchange", () => { const p = PANOS.find(q => "#" + q.id === location.hash); if (p && p !== cur) show(p); });
+size(); show(start); frame();
+}
+</script>
+</body>
+</html>
